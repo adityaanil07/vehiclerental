@@ -4,6 +4,7 @@ public class Booking {
     private Vehicle vehicle;
     private int rentalDays;
     private double totalAmount;
+    private boolean returned;
 
     public Booking(String bookingId, Customer customer, Vehicle vehicle,
                    int rentalDays, double totalAmount) {
@@ -12,6 +13,7 @@ public class Booking {
         this.vehicle = vehicle;
         this.rentalDays = rentalDays;
         this.totalAmount = totalAmount;
+        this.returned = false;
     }
 
     public String getBookingId() { return bookingId; }
@@ -19,6 +21,8 @@ public class Booking {
     public Vehicle getVehicle() { return vehicle; }
     public int getRentalDays() { return rentalDays; }
     public double getTotalAmount() { return totalAmount; }
+    public boolean isReturned() { return returned; }
+    public void setReturned(boolean returned) { this.returned = returned; }
 
     public void displayDetails() {
         System.out.println("\nBooking ID: " + bookingId);
@@ -29,5 +33,6 @@ public class Booking {
                 + " (" + vehicle.getVehicleId() + ")");
         System.out.println("Rental days: " + rentalDays);
         System.out.println("Total amount: Rs." + totalAmount);
+        System.out.println("Status: " + (returned ? "Returned" : "Active"));
     }
 }

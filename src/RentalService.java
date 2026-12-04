@@ -62,6 +62,25 @@ public class RentalService {
                 + ". Total amount: Rs." + totalAmount;
     }
 
+    public synchronized String returnVehicle(String bookingId) {
+        for (Booking booking : bookings) {
+            if (booking.getBookingId().equalsIgnoreCase(bookingId)) {
+                if (booking.isReturned()) {
+                    return "This booking has already been returned.";
+                }
+
+                booking.setReturned(true);
+                booking.getVehicle().setAvailable(true);
+
+                System.out.println("\n========== RETURN BILL ==========");
+                booking.displayDetails();
+                System.out.println("=================================");
+                return "Vehicle returned successfully. The vehicle is now available.";
+            }
+        }
+        return "Booking ID not found.";
+    }
+
     public void viewBookings() {
         if (bookings.isEmpty()) {
             System.out.println("No bookings available.");

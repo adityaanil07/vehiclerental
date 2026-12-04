@@ -19,6 +19,7 @@ public class Main {
             System.out.println("3. View customers");
             System.out.println("4. Book a vehicle");
             System.out.println("5. View booking history");
+            System.out.println("6. Return a vehicle");
             System.out.println("0. Exit");
             System.out.print("Enter your choice: ");
 
@@ -44,6 +45,9 @@ public class Main {
                     break;
                 case 5:
                     rentalService.viewBookings();
+                    break;
+                case 6:
+                    returnVehicle(sc, rentalService);
                     break;
                 case 0:
                     System.out.println("Thank you for using the system!");
@@ -104,6 +108,12 @@ public class Main {
         for (Customer customer : customers) {
             customer.displayDetails();
         }
+    }
+
+    private static void returnVehicle(Scanner sc, RentalService rentalService) {
+        System.out.print("Enter booking ID: ");
+        String bookingId = sc.nextLine().trim();
+        System.out.println(rentalService.returnVehicle(bookingId));
     }
 
     private static void bookVehicle(Scanner sc, RentalService rentalService) {

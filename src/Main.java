@@ -9,12 +9,16 @@ public class Main {
         Scanner sc = new Scanner(System.in);
         addSampleVehicles();
 
+        RentalService rentalService = new RentalService(vehicles, customers);
+
         int choice;
         do {
             System.out.println("\n===== VEHICLE RENTAL MANAGEMENT SYSTEM =====");
             System.out.println("1. View vehicles");
             System.out.println("2. Register customer");
             System.out.println("3. View customers");
+            System.out.println("4. Book a vehicle");
+            System.out.println("5. View booking history");
             System.out.println("0. Exit");
             System.out.print("Enter your choice: ");
 
@@ -34,6 +38,12 @@ public class Main {
                     break;
                 case 3:
                     viewCustomers();
+                    break;
+                case 4:
+                    bookVehicle(sc, rentalService);
+                    break;
+                case 5:
+                    rentalService.viewBookings();
                     break;
                 case 0:
                     System.out.println("Thank you for using the system!");
@@ -63,6 +73,14 @@ public class Main {
     private static void registerCustomer(Scanner sc) {
         System.out.print("Enter customer ID: ");
         String id = sc.nextLine().trim();
+
+        for (Customer customer : customers) {
+            if (customer.getCustomerId().equalsIgnoreCase(id)) {
+                System.out.println("Customer ID already exists.");
+                return;
+            }
+        }
+
         System.out.print("Enter customer name: ");
         String name = sc.nextLine().trim();
         System.out.print("Enter phone number: ");
@@ -86,5 +104,30 @@ public class Main {
         for (Customer customer : customers) {
             customer.displayDetails();
         }
+    }
+
+    private static void bookVehicle(Scanner sc, RentalService rentalService) {
+        System.out.println("\n--- NEW VEHICLE BOOKING ---");
+        if (customers.isEmpty()) {
+            System.out.println("Please register a customer before booking.");
+            return;
+        }
+
+        viewVehicles();
+        System.out.print("\nEnter customer ID: ");
+        String customerId = sc.nextLine().trim();
+        System.out.print("Enter vehicle ID: ");
+        String vehicleId = sc.nextLine().trim();
+        System.out.print("Enter number of rental days: ");
+
+        if (!sc.hasNextInt()) {
+            System.out.println("Please enter a valid number of days.");
+            sc.nextLine();
+            return;
+        }
+        int days = sc.nextInt();
+        sc.nextLine();
+
+        System.out.println(rentalService.bookVehicle(customerId, vehicleId, days));
     }
 }

@@ -20,6 +20,7 @@ public class Main {
             System.out.println("4. Book a vehicle");
             System.out.println("5. View booking history");
             System.out.println("6. Return a vehicle");
+            System.out.println("7. View saved records");
             System.out.println("0. Exit");
             System.out.print("Enter your choice: ");
 
@@ -48,6 +49,9 @@ public class Main {
                     break;
                 case 6:
                     returnVehicle(sc, rentalService);
+                    break;
+                case 7:
+                    viewSavedRecords();
                     break;
                 case 0:
                     System.out.println("Thank you for using the system!");
@@ -96,6 +100,7 @@ public class Main {
         }
 
         customers.add(new Customer(id, name, phone));
+        FileManager.saveRecord("customers.txt", id + " | " + name + " | " + phone);
         System.out.println("Customer registered successfully!");
     }
 
@@ -108,6 +113,17 @@ public class Main {
         for (Customer customer : customers) {
             customer.displayDetails();
         }
+    }
+
+    private static void viewSavedRecords() {
+        System.out.println("\n--- SAVED CUSTOMERS ---");
+        FileManager.displayFile("customers.txt");
+
+        System.out.println("\n--- SAVED BOOKINGS ---");
+        FileManager.displayFile("bookings.txt");
+
+        System.out.println("\n--- RETURN RECORDS ---");
+        FileManager.displayFile("returns.txt");
     }
 
     private static void returnVehicle(Scanner sc, RentalService rentalService) {

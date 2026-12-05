@@ -57,6 +57,10 @@ public class RentalService {
 
         bookings.add(booking);
         selectedVehicle.setAvailable(false);
+        FileManager.saveRecord("bookings.txt", bookingId + " | Customer: "
+                + selectedCustomer.getName() + " | Vehicle: "
+                + selectedVehicle.getVehicleId() + " | Days: " + rentalDays
+                + " | Amount: Rs." + totalAmount + " | Status: Active");
 
         return "Booking successful! Your booking ID is " + bookingId
                 + ". Total amount: Rs." + totalAmount;
@@ -71,6 +75,10 @@ public class RentalService {
 
                 booking.setReturned(true);
                 booking.getVehicle().setAvailable(true);
+                FileManager.saveRecord("returns.txt", bookingId
+                        + " | Vehicle: " + booking.getVehicle().getVehicleId()
+                        + " | Returned successfully | Amount: Rs."
+                        + booking.getTotalAmount());
 
                 System.out.println("\n========== RETURN BILL ==========");
                 booking.displayDetails();

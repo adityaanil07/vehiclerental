@@ -21,6 +21,7 @@ public class Main {
             System.out.println("5. View booking history");
             System.out.println("6. Return a vehicle");
             System.out.println("7. View saved records");
+            System.out.println("8. Test simultaneous booking");
             System.out.println("0. Exit");
             System.out.print("Enter your choice: ");
 
@@ -52,6 +53,9 @@ public class Main {
                     break;
                 case 7:
                     viewSavedRecords();
+                    break;
+                case 8:
+                    testSimultaneousBooking(sc, rentalService);
                     break;
                 case 0:
                     System.out.println("Thank you for using the system!");
@@ -113,6 +117,59 @@ public class Main {
         for (Customer customer : customers) {
             customer.displayDetails();
         }
+    }
+
+    private static void testSimultaneousBooking(Scanner sc, RentalService rentalService) {
+        if (customers.size() < 2) {
+            System.out.println("Please register at least two customers first.");
+            return;
+        }
+
+        viewCustomers();
+        System.out.print("Enter first customer ID: ");
+        String firstCustomer = sc.nextLine().trim();
+        System.out.print("Enter second customer ID: ");
+        String secondCustomer = sc.nextLine().trim();
+
+        if (firstCustomer.equalsIgnoreCase(secondCustomer)) {
+            System.out.println("Please enter two different customer IDs.");
+            return;
+        }
+
+        viewVehicles();
+        System.out.print("Enter the same vehicle ID for both customers: ");
+        String vehicleId = sc.nextLine().trim();
+        System.out.print("Enter rental days: ");
+
+        if (!sc.hasNextInt()) {
+            System.out.println("Please enter a valid number of days.");
+            sc.nextLine();
+            return;
+        }
+        int days = sc.nextInt();
+        sc.nextLine();
+
+        System.out.println("\\nStarting two booking threads...");
+        BookingThread thread1 = new BookingThread(
+                rentalService, firstCustomer, vehicleId, days);
+        BookingThread thread2 = new BookingThread(
+                rentalService, secondCustomer, vehicleId, days);
+
+        thread1.setName("Customer 1");
+        thread2.setName("Customer 2");
+
+        thread1.start();
+        thread2.start();
+
+        try {
+            thread1.join();
+            thread2.join();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            System.out.println("Booking test was interrupted.");
+        }
+
+        System.out.println("Simultaneous booking test completed.");
     }
 
     private static void viewSavedRecords() {

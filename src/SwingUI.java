@@ -146,8 +146,7 @@ public class SwingUI extends JFrame {
         try {
             String result = service.bookVehicle(customerId.getText().trim(),
                     vehicleId.getText().trim(), Integer.parseInt(days.getText().trim()));
-            JOptionPane.showMessageDialog(this, result, "Booking Result",
-                    result.startsWith("Booking successful") ? JOptionPane.INFORMATION_MESSAGE : JOptionPane.WARNING_MESSAGE);
+            JOptionPane.showMessageDialog(this, result);
             refreshAll();
         } catch (NumberFormatException ex) { error("Rental days must be a whole number."); }
     }

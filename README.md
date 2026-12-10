@@ -13,6 +13,7 @@ A menu-driven, console-based Java project that demonstrates object-oriented prog
 - Display available and rented vehicles.
 - Add cars and bikes through the admin menu.
 - Search for a vehicle by ID.
+- Update the daily rental price.
 - Remove a vehicle only when it is not currently rented.
 - Prevent duplicate vehicle IDs during the current run.
 

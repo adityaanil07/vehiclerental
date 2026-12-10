@@ -82,6 +82,10 @@ public class Main {
 
     private static void viewVehicles() {
         System.out.println("\n--- VEHICLE LIST ---");
+        if (vehicles.isEmpty()) {
+            System.out.println("No vehicles are currently registered.");
+            return;
+        }
         for (Vehicle vehicle : vehicles) {
             vehicle.displayDetails();
         }

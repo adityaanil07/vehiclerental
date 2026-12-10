@@ -198,8 +198,9 @@ public class Main {
             System.out.println("\n===== ADMIN MENU =====");
             System.out.println("1. Add vehicle");
             System.out.println("2. Search vehicle");
-            System.out.println("3. Remove vehicle");
-            System.out.println("4. View all vehicles");
+            System.out.println("3. Update rental price");
+            System.out.println("4. Remove vehicle");
+            System.out.println("5. View all vehicles");
             System.out.println("0. Logout");
             System.out.print("Enter your choice: ");
 
@@ -218,9 +219,12 @@ public class Main {
                     searchVehicle(sc);
                     break;
                 case 3:
-                    removeVehicle(sc);
+                    updateVehiclePrice(sc);
                     break;
                 case 4:
+                    removeVehicle(sc);
+                    break;
+                case 5:
                     viewVehicles();
                     break;
                 case 0:
@@ -312,6 +316,38 @@ public class Main {
             if (vehicle.getVehicleId().equalsIgnoreCase(id)) {
                 System.out.println("--- VEHICLE FOUND ---");
                 vehicle.displayDetails();
+                return;
+            }
+        }
+        System.out.println("Vehicle not found.");
+    }
+
+    private static void updateVehiclePrice(Scanner sc) {
+        System.out.print("Enter vehicle ID: ");
+        String id = sc.nextLine().trim();
+
+        for (Vehicle vehicle : vehicles) {
+            if (vehicle.getVehicleId().equalsIgnoreCase(id)) {
+                System.out.println("Current rent per day: Rs." + vehicle.getPricePerDay());
+                System.out.print("Enter new rent per day: ");
+
+                if (!sc.hasNextDouble()) {
+                    System.out.println("Please enter a valid amount.");
+                    sc.nextLine();
+                    return;
+                }
+                double newPrice = sc.nextDouble();
+                sc.nextLine();
+
+                if (!Double.isFinite(newPrice) || newPrice <= 0) {
+                    System.out.println("Rent must be a positive finite amount.");
+                    return;
+                }
+
+                vehicle.setPricePerDay(newPrice);
+                FileManager.saveRecord("vehicles.txt", id
+                        + " | Rental price updated to Rs." + newPrice);
+                System.out.println("Rental price updated successfully!");
                 return;
             }
         }

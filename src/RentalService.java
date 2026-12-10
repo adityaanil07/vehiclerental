@@ -13,7 +13,7 @@ public class RentalService {
         this.bookings = new ArrayList<>();
     }
 
-    // synchronized prevents two threads from booking the same vehicle together.
+    public ArrayList<Vehicle> getVehicles() { return vehicles; }\n    public ArrayList<Customer> getCustomers() { return customers; }\n    public ArrayList<Booking> getBookings() { return bookings; }\n\n    // synchronized prevents two threads from booking the same vehicle together.
     public synchronized String bookVehicle(String customerId,
                                            String vehicleId,
                                            int rentalDays) {

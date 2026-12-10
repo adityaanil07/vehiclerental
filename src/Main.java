@@ -260,7 +260,7 @@ public class Main {
         double price = sc.nextDouble();
         sc.nextLine();
 
-        if (id.isEmpty() || brand.isEmpty() || model.isEmpty() || price <= 0) {
+        if (id.isEmpty() || brand.isEmpty() || model.isEmpty()\n                || !Double.isFinite(price) || price <= 0) {
             System.out.println("Enter valid vehicle details.");
             return;
         }

@@ -50,6 +50,10 @@ public class RentalService {
         }
 
         double totalAmount = selectedVehicle.getPricePerDay() * rentalDays;
+        if (!Double.isFinite(totalAmount)) {
+            return "The total rental amount is too large. Please enter fewer rental days.";
+        }
+
         String bookingId = "BK" + nextBookingNumber++;
 
         Booking booking = new Booking(bookingId, selectedCustomer,

@@ -1,14 +1,27 @@
 import java.awt.BorderLayout;
+import java.awt.CardLayout;
+import java.awt.Color;
+import java.awt.Dimension;
+import java.awt.Font;
 import java.awt.GridLayout;
 import java.util.ArrayList;
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 
 public class SwingUI extends JFrame {
+    private static final Color NAVY = new Color(24, 35, 58);
+    private static final Color BLUE = new Color(45, 105, 190);
+    private static final Color LIGHT = new Color(244, 247, 252);
+    private static final Color TEXT = new Color(42, 52, 68);
+
     private final ArrayList<Vehicle> vehicles;
     private final ArrayList<Customer> customers;
     private final RentalService service;
     private final Admin admin;
+    private final CardLayout cardLayout = new CardLayout();
+    private final JPanel content = new JPanel(cardLayout);
+    private JLabel vehicleCount, availableCount, customerCount, bookingCount;
+
     private final DefaultTableModel vehicleModel = new DefaultTableModel(
             new String[]{"ID", "Type", "Brand", "Model", "Daily Price", "Status"}, 0);
     private final DefaultTableModel customerModel = new DefaultTableModel(
@@ -25,75 +38,249 @@ public class SwingUI extends JFrame {
         this.admin = admin;
 
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setSize(1000, 650);
+        setSize(1120, 720);
+        setMinimumSize(new Dimension(900, 600));
         setLocationRelativeTo(null);
+        getContentPane().setBackground(LIGHT);
+        setLayout(new BorderLayout());
 
-        JLabel heading = new JLabel("VEHICLE RENTAL MANAGEMENT SYSTEM", SwingConstants.CENTER);
-        heading.setFont(heading.getFont().deriveFont(23f));
-        heading.setBorder(BorderFactory.createEmptyBorder(18, 5, 18, 5));
-        add(heading, BorderLayout.NORTH);
-
-        JTabbedPane tabs = new JTabbedPane();
-        tabs.addTab("Vehicles", tablePanel(new JTable(vehicleModel), "Refresh Vehicles", this::refreshVehicles));
-        tabs.addTab("Customers", customerPanel());
-        tabs.addTab("Bookings", bookingPanel());
-        tabs.addTab("Admin", adminPanel());
-        add(tabs, BorderLayout.CENTER);
+        add(createSidebar(), BorderLayout.WEST);
+        add(createMainArea(), BorderLayout.CENTER);
         refreshAll();
+        cardLayout.show(content, "Dashboard");
     }
 
-    private JPanel tablePanel(JTable table, String buttonText, Runnable action) {
-        JPanel panel = new JPanel(new BorderLayout(8, 8));
-        panel.add(new JScrollPane(table), BorderLayout.CENTER);
-        JButton button = new JButton(buttonText);
-        button.addActionListener(e -> action.run());
-        JPanel bottom = new JPanel();
-        bottom.add(button);
-        panel.add(bottom, BorderLayout.SOUTH);
-        return panel;
+    private JPanel createSidebar() {
+        JPanel sidebar = new JPanel();
+        sidebar.setBackground(NAVY);
+        sidebar.setPreferredSize(new Dimension(205, 0));
+        sidebar.setLayout(new BoxLayout(sidebar, BoxLayout.Y_AXIS));
+
+        JLabel brand = new JLabel("<html><center>DRIVE<br>RENTALS</center></html>", SwingConstants.CENTER);
+        brand.setForeground(Color.WHITE);
+        brand.setFont(new Font("SansSerif", Font.BOLD, 23));
+        brand.setAlignmentX(CENTER_ALIGNMENT);
+        brand.setBorder(BorderFactory.createEmptyBorder(28, 10, 35, 10));
+        sidebar.add(brand);
+
+        addNavButton(sidebar, "Dashboard", "Dashboard");
+        addNavButton(sidebar, "Vehicles", "Vehicles");
+        addNavButton(sidebar, "Customers", "Customers");
+        addNavButton(sidebar, "Bookings", "Bookings");
+        addNavButton(sidebar, "Admin Panel", "Admin");
+
+        JLabel footer = new JLabel("  VEHICLE RENTAL SYSTEM");
+        footer.setForeground(new Color(175, 190, 215));
+        footer.setFont(new Font("SansSerif", Font.PLAIN, 10));
+        footer.setBorder(BorderFactory.createEmptyBorder(25, 8, 15, 8));
+        footer.setAlignmentX(LEFT_ALIGNMENT);
+        sidebar.add(Box.createVerticalGlue());
+        sidebar.add(footer);
+        return sidebar;
     }
 
-    private JPanel customerPanel() {
-        JPanel panel = tablePanel(new JTable(customerModel), "Refresh Customers", this::refreshCustomers);
-        JButton register = new JButton("Register Customer");
-        register.addActionListener(e -> registerCustomer());
-        JPanel buttons = new JPanel();
-        buttons.add(register);
-        buttons.add(new JButton("Refresh"));
-        buttons.getComponent(1).addMouseListener(new java.awt.event.MouseAdapter() {
-            public void mouseClicked(java.awt.event.MouseEvent e) { refreshCustomers(); }
+    private void addNavButton(JPanel sidebar, String label, String page) {
+        JButton button = new JButton(label);
+        button.setMaximumSize(new Dimension(190, 46));
+        button.setAlignmentX(CENTER_ALIGNMENT);
+        button.setHorizontalAlignment(SwingConstants.LEFT);
+        button.setFont(new Font("SansSerif", Font.BOLD, 14));
+        button.setForeground(Color.WHITE);
+        button.setBackground(NAVY);
+        button.setBorder(BorderFactory.createEmptyBorder(10, 24, 10, 10));
+        button.setFocusPainted(false);
+        button.setOpaque(true);
+        button.addActionListener(e -> {
+            refreshAll();
+            cardLayout.show(content, page);
         });
-        panel.add(buttons, BorderLayout.NORTH);
+        sidebar.add(button);
+    }
+
+    private JPanel createMainArea() {
+        JPanel main = new JPanel(new BorderLayout(0, 18));
+        main.setBackground(LIGHT);
+        main.setBorder(BorderFactory.createEmptyBorder(22, 25, 22, 25));
+
+        JPanel top = new JPanel(new BorderLayout());
+        top.setOpaque(false);
+        JLabel title = new JLabel("Vehicle Rental Management");
+        title.setFont(new Font("SansSerif", Font.BOLD, 25));
+        title.setForeground(TEXT);
+        JLabel subtitle = new JLabel("Manage vehicles, customers and bookings");
+        subtitle.setFont(new Font("SansSerif", Font.PLAIN, 13));
+        subtitle.setForeground(new Color(110, 120, 135));
+        JPanel titles = new JPanel(new GridLayout(2, 1, 0, 4));
+        titles.setOpaque(false);
+        titles.add(title);
+        titles.add(subtitle);
+        top.add(titles, BorderLayout.WEST);
+        main.add(top, BorderLayout.NORTH);
+
+        content.setOpaque(false);
+        content.add(dashboardPanel(), "Dashboard");
+        content.add(tablePage("Vehicle Inventory", new JTable(vehicleModel),
+                "Refresh Vehicles", this::refreshVehicles, null), "Vehicles");
+        content.add(customerPage(), "Customers");
+        content.add(bookingPage(), "Bookings");
+        content.add(adminPage(), "Admin");
+        main.add(content, BorderLayout.CENTER);
+        return main;
+    }
+
+    private JPanel dashboardPanel() {
+        JPanel panel = new JPanel(new BorderLayout(0, 20));
+        panel.setOpaque(false);
+
+        JPanel cards = new JPanel(new GridLayout(1, 4, 14, 0));
+        cards.setOpaque(false);
+        vehicleCount = new JLabel("0");
+        availableCount = new JLabel("0");
+        customerCount = new JLabel("0");
+        bookingCount = new JLabel("0");
+        cards.add(statCard("TOTAL VEHICLES", vehicleCount, BLUE));
+        cards.add(statCard("AVAILABLE", availableCount, new Color(35, 150, 105)));
+        cards.add(statCard("CUSTOMERS", customerCount, new Color(125, 85, 180)));
+        cards.add(statCard("TOTAL BOOKINGS", bookingCount, new Color(210, 135, 45)));
+
+        JPanel lower = new JPanel(new BorderLayout(0, 12));
+        lower.setBackground(Color.WHITE);
+        lower.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(new Color(225, 230, 238)),
+                BorderFactory.createEmptyBorder(18, 18, 18, 18)));
+        JLabel quickTitle = new JLabel("Quick Actions");
+        quickTitle.setFont(new Font("SansSerif", Font.BOLD, 18));
+        JPanel actions = new JPanel(new GridLayout(1, 3, 12, 0));
+        actions.setOpaque(false);
+        JButton register = actionButton("Register Customer");
+        JButton book = actionButton("Book a Vehicle");
+        JButton view = actionButton("View Vehicles");
+        register.addActionListener(e -> { cardLayout.show(content, "Customers"); registerCustomer(); });
+        book.addActionListener(e -> { cardLayout.show(content, "Bookings"); bookVehicle(); });
+        view.addActionListener(e -> cardLayout.show(content, "Vehicles"));
+        actions.add(register);
+        actions.add(book);
+        actions.add(view);
+        lower.add(quickTitle, BorderLayout.NORTH);
+        lower.add(actions, BorderLayout.CENTER);
+
+        panel.add(cards, BorderLayout.NORTH);
+        panel.add(lower, BorderLayout.CENTER);
         return panel;
     }
 
-    private JPanel bookingPanel() {
-        JPanel panel = new JPanel(new GridLayout(3, 1, 12, 12));
-        JButton book = new JButton("Book a Vehicle");
-        JButton ret = new JButton("Return a Vehicle");
-        JButton history = new JButton("Refresh Booking History");
+    private JPanel statCard(String label, JLabel value, Color accent) {
+        JPanel card = new JPanel(new GridLayout(2, 1, 0, 8));
+        card.setBackground(Color.WHITE);
+        card.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(0, 5, 0, 0, accent),
+                BorderFactory.createEmptyBorder(18, 15, 18, 12)));
+        JLabel heading = new JLabel(label);
+        heading.setForeground(new Color(115, 125, 140));
+        heading.setFont(new Font("SansSerif", Font.BOLD, 11));
+        value.setForeground(TEXT);
+        value.setFont(new Font("SansSerif", Font.BOLD, 27));
+        card.add(heading);
+        card.add(value);
+        return card;
+    }
+
+    private JButton actionButton(String text) {
+        JButton button = new JButton(text);
+        button.setFont(new Font("SansSerif", Font.BOLD, 13));
+        button.setForeground(BLUE);
+        button.setBackground(new Color(239, 245, 255));
+        button.setFocusPainted(false);
+        button.setBorder(BorderFactory.createEmptyBorder(16, 10, 16, 10));
+        return button;
+    }
+
+    private JPanel tablePage(String heading, JTable table, String refreshText,
+                             Runnable refresh, JButton extra) {
+        styleTable(table);
+        JPanel panel = new JPanel(new BorderLayout(0, 14));
+        panel.setBackground(Color.WHITE);
+        panel.setBorder(BorderFactory.createEmptyBorder(18, 18, 18, 18));
+        JLabel title = new JLabel(heading);
+        title.setFont(new Font("SansSerif", Font.BOLD, 19));
+        title.setForeground(TEXT);
+        panel.add(title, BorderLayout.NORTH);
+        panel.add(new JScrollPane(table), BorderLayout.CENTER);
+        JPanel buttons = new JPanel();
+        buttons.setOpaque(false);
+        JButton refreshButton = actionButton(refreshText);
+        refreshButton.addActionListener(e -> refresh.run());
+        buttons.add(refreshButton);
+        if (extra != null) buttons.add(extra);
+        panel.add(buttons, BorderLayout.SOUTH);
+        return panel;
+    }
+
+    private void styleTable(JTable table) {
+        table.setRowHeight(32);
+        table.setFont(new Font("SansSerif", Font.PLAIN, 13));
+        table.setForeground(TEXT);
+        table.setGridColor(new Color(230, 234, 240));
+        table.setSelectionBackground(new Color(220, 234, 252));
+        table.setSelectionForeground(TEXT);
+        table.getTableHeader().setFont(new Font("SansSerif", Font.BOLD, 12));
+        table.getTableHeader().setBackground(new Color(232, 239, 249));
+        table.getTableHeader().setForeground(TEXT);
+        table.setFillsViewportHeight(true);
+    }
+
+    private JPanel customerPage() {
+        JButton register = actionButton("Register Customer");
+        register.addActionListener(e -> registerCustomer());
+        return tablePage("Customer Directory", new JTable(customerModel),
+                "Refresh Customers", this::refreshCustomers, register);
+    }
+
+    private JPanel bookingPage() {
+        JPanel panel = new JPanel(new BorderLayout(0, 18));
+        panel.setBackground(Color.WHITE);
+        panel.setBorder(BorderFactory.createEmptyBorder(18, 18, 18, 18));
+        JLabel title = new JLabel("Rental Bookings");
+        title.setFont(new Font("SansSerif", Font.BOLD, 19));
+        title.setForeground(TEXT);
+        JPanel actions = new JPanel(new GridLayout(1, 3, 12, 0));
+        actions.setOpaque(false);
+        JButton book = actionButton("Book a Vehicle");
+        JButton ret = actionButton("Return a Vehicle");
+        JButton refresh = actionButton("Refresh History");
         book.addActionListener(e -> bookVehicle());
         ret.addActionListener(e -> returnVehicle());
-        history.addActionListener(e -> refreshBookings());
-        panel.add(book);
-        panel.add(ret);
-        panel.add(history);
+        refresh.addActionListener(e -> refreshBookings());
+        actions.add(book);
+        actions.add(ret);
+        actions.add(refresh);
+        JTable table = new JTable(bookingModel);
+        styleTable(table);
+        panel.add(title, BorderLayout.NORTH);
+        panel.add(new JScrollPane(table), BorderLayout.CENTER);
+        panel.add(actions, BorderLayout.SOUTH);
         return panel;
     }
 
-    private JPanel adminPanel() {
-        JPanel panel = new JPanel(new GridLayout(5, 1, 10, 10));
-        JButton login = new JButton("Admin Login");
-        JButton add = new JButton("Add Vehicle");
-        JButton search = new JButton("Search Vehicle");
-        JButton update = new JButton("Update Rental Price");
-        JButton remove = new JButton("Remove Vehicle");
+    private JPanel adminPage() {
+        JPanel panel = new JPanel(new GridLayout(5, 1, 12, 12));
+        panel.setBackground(Color.WHITE);
+        panel.setBorder(BorderFactory.createEmptyBorder(35, 90, 35, 90));
+        JButton login = actionButton("Admin Login");
+        JButton add = actionButton("Add Vehicle");
+        JButton search = actionButton("Search Vehicle");
+        JButton update = actionButton("Update Rental Price");
+        JButton remove = actionButton("Remove Vehicle");
         login.addActionListener(e -> adminLogin());
         add.addActionListener(e -> withAdmin(this::addVehicle));
         search.addActionListener(e -> withAdmin(this::searchVehicle));
         update.addActionListener(e -> withAdmin(this::updatePrice));
         remove.addActionListener(e -> withAdmin(this::removeVehicle));
-        panel.add(login); panel.add(add); panel.add(search); panel.add(update); panel.add(remove);
+        panel.add(login);
+        panel.add(add);
+        panel.add(search);
+        panel.add(update);
+        panel.add(remove);
         return panel;
     }
 
@@ -133,7 +320,7 @@ public class SwingUI extends JFrame {
         }
         customers.add(new Customer(customerId, customerName, customerPhone));
         FileManager.saveRecord("customers.txt", customerId + " | " + customerName + " | " + customerPhone);
-        refreshCustomers();
+        refreshAll();
         info("Customer registered successfully.");
     }
 
@@ -181,7 +368,7 @@ public class SwingUI extends JFrame {
             if (type.equals("Car")) vehicles.add(new Car(vehicleId, b, m, p, c));
             else vehicles.add(new Bike(vehicleId, b, m, p, c));
             FileManager.saveRecord("vehicles.txt", vehicleId + " | " + type + " | " + b + " | " + m + " | Rs." + p);
-            refreshVehicles();
+            refreshAll();
             info("Vehicle added successfully.");
         } catch (NumberFormatException ex) { error("Price and capacity must be valid numbers."); }
     }
@@ -213,7 +400,7 @@ public class SwingUI extends JFrame {
             if (!Double.isFinite(p) || p <= 0) { error("Enter a positive price."); return; }
             v.setPricePerDay(p);
             FileManager.saveRecord("vehicles.txt", id.trim() + " | Price updated to Rs." + p);
-            refreshVehicles();
+            refreshAll();
             info("Rental price updated.");
         } catch (NumberFormatException ex) { error("Enter a valid amount."); }
     }
@@ -228,23 +415,38 @@ public class SwingUI extends JFrame {
                 "Confirm", JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION) {
             vehicles.remove(v);
             FileManager.saveRecord("vehicle-removals.txt", v.getVehicleId() + " | Removed");
-            refreshVehicles();
+            refreshAll();
             info("Vehicle removed successfully.");
         }
     }
 
-    private void refreshAll() { refreshVehicles(); refreshCustomers(); refreshBookings(); }
+    private void refreshAll() {
+        refreshVehicles();
+        refreshCustomers();
+        refreshBookings();
+        if (vehicleCount != null) {
+            vehicleCount.setText(String.valueOf(vehicles.size()));
+            int available = 0;
+            for (Vehicle v : vehicles) if (v.isAvailable()) available++;
+            availableCount.setText(String.valueOf(available));
+            customerCount.setText(String.valueOf(customers.size()));
+            bookingCount.setText(String.valueOf(service.getBookings().size()));
+        }
+    }
+
     private void refreshVehicles() {
         vehicleModel.setRowCount(0);
         for (Vehicle v : vehicles) vehicleModel.addRow(new Object[]{v.getVehicleId(),
                 v.getVehicleType(), v.getBrand(), v.getModel(), v.getPricePerDay(),
                 v.isAvailable() ? "Available" : "Rented"});
     }
+
     private void refreshCustomers() {
         customerModel.setRowCount(0);
         for (Customer c : customers) customerModel.addRow(new Object[]{
                 c.getCustomerId(), c.getName(), c.getPhone()});
     }
+
     private void refreshBookings() {
         bookingModel.setRowCount(0);
         for (Booking b : service.getBookings()) bookingModel.addRow(new Object[]{
@@ -252,9 +454,11 @@ public class SwingUI extends JFrame {
                 b.getVehicle().getVehicleId(), b.getRentalDays(), b.getTotalAmount(),
                 b.isReturned() ? "Returned" : "Active"});
     }
+
     private void info(String message) {
         JOptionPane.showMessageDialog(this, message, "Vehicle Rental", JOptionPane.INFORMATION_MESSAGE);
     }
+
     private void error(String message) {
         JOptionPane.showMessageDialog(this, message, "Vehicle Rental", JOptionPane.ERROR_MESSAGE);
     }

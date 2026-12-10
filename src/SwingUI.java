@@ -155,7 +155,7 @@ public class SwingUI extends JFrame {
         String id = JOptionPane.showInputDialog(this, "Enter booking ID:");
         if (id == null || id.trim().isEmpty()) return;
         String result = service.returnVehicle(id.trim());
-        JOptionPane.showMessageDialog(this, result, "Return Result");
+        JOptionPane.showMessageDialog(this, result);
         refreshAll();
     }
 

@@ -154,7 +154,7 @@ public class Main {
         int days = sc.nextInt();
         sc.nextLine();
 
-        System.out.println("\\nStarting two booking threads...");
+        System.out.println("\nStarting two booking threads...");
         BookingThread thread1 = new BookingThread(
                 rentalService, firstCustomer, vehicleId, days);
         BookingThread thread2 = new BookingThread(
@@ -178,7 +178,7 @@ public class Main {
     }
 
     private static void adminLogin(Scanner sc, Admin admin) {
-        System.out.println("\\n--- ADMIN LOGIN ---");
+        System.out.println("\n--- ADMIN LOGIN ---");
         System.out.print("Username: ");
         String username = sc.nextLine().trim();
         System.out.print("Password: ");
@@ -195,7 +195,7 @@ public class Main {
     private static void adminMenu(Scanner sc) {
         int choice;
         do {
-            System.out.println("\\n===== ADMIN MENU =====");
+            System.out.println("\n===== ADMIN MENU =====");
             System.out.println("1. Add vehicle");
             System.out.println("2. Search vehicle");
             System.out.println("3. Remove vehicle");

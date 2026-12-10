@@ -19,6 +19,11 @@ public abstract class Vehicle {
     public double getPricePerDay() { return pricePerDay; }
     public boolean isAvailable() { return available; }
     public void setAvailable(boolean available) { this.available = available; }
+    public void setPricePerDay(double pricePerDay) {
+        if (Double.isFinite(pricePerDay) && pricePerDay > 0) {
+            this.pricePerDay = pricePerDay;
+        }
+    }
 
     public abstract String getVehicleType();
 

@@ -1,0 +1,27 @@
+name: Java compile and smoke test
+
+on:
+  push:
+    branches:
+      - vehicle-rental-development
+  workflow_dispatch:
+
+jobs:
+  build-and-smoke-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Compile all Java source files
+        run: javac -Xlint:all src/*.java
+
+      - name: Smoke test the console application
+        run: |
+          printf '1\n0\n' | java -cp src Main
